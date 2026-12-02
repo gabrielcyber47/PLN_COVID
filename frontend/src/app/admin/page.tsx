@@ -3,25 +3,20 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ShieldAlert, Users, BookOpen, Database } from "lucide-react";
-import { getToken } from "@/lib/api";
+import { getCurrentUser } from "@/lib/api";
 
 export default function AdminPage() {
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
 
   useEffect(() => {
-    const token = getToken();
-    const rawUser = localStorage.getItem("pln_user");
-    if (!token || !rawUser) {
-      router.push("/login");
-      return;
-    }
-    const user = JSON.parse(rawUser);
-    if (user.role !== "PROFESSOR" && user.role !== "ADMIN") {
-      setAuthorized(false);
-    } else {
-      setAuthorized(true);
-    }
+    getCurrentUser().then((user) => {
+      if (!user) {
+        router.push("/login");
+        return;
+      }
+      setAuthorized(user.role === "PROFESSOR" || user.role === "ADMIN");
+    });
   }, [router]);
 
   if (!authorized) {

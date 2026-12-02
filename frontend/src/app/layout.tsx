@@ -6,9 +6,9 @@ import { Navbar } from "@/components/Navbar";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "PLN & Mineração de Texto — Análise da Informação na COVID-19",
+  title: "Mineração de Texto e PLN | Unilins",
   description:
-    "Plataforma educacional institucional para a disciplina de Mineração de Texto e Processamento de Linguagem Natural.",
+    "Plataforma educacional da Unilins para Mineração de Texto e Processamento de Linguagem Natural aplicada à COVID-19.",
 };
 
 export default function RootLayout({
@@ -18,18 +18,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body className={`${inter.className} min-h-screen flex flex-col antialiased`}>
+      <body className={`${inter.className} flex min-h-screen flex-col antialiased`}>
         <Navbar />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-slate-200 bg-white py-8 text-sm text-slate-600 dark:border-slate-800 dark:bg-navy-900 dark:text-slate-400">
+        <footer className="border-t border-slate-200 bg-white py-7 text-sm text-slate-600 dark:border-slate-800 dark:bg-navy-900 dark:text-slate-300">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6 lg:px-8">
-            <p>
-              Plataforma Educacional — Mineração de Texto e Linguagem Natural (Engenharia de Software).
-            </p>
-            <div className="flex gap-6">
-              <a href="/sobre" className="hover:text-tech-600">Sobre o Projeto</a>
-              <a href="/privacidade" className="hover:text-tech-600">Privacidade (LGPD)</a>
-            </div>
+            <p>Unilins · Mineração de Texto e Processamento de Linguagem Natural</p>
+            <nav aria-label="Links institucionais" className="flex gap-5">
+              <a href="/sobre" className="transition hover:text-tech-600">Sobre o projeto</a>
+              <a href="/privacidade" className="transition hover:text-tech-600">Privacidade</a>
+            </nav>
           </div>
         </footer>
       </body>

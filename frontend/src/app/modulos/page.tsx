@@ -1,7 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { BookOpen, CheckCircle2 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
+
+interface ActivityResult {
+  passed: boolean;
+  alreadyCompleted: boolean;
+  xpAwarded: number;
+  xp: number;
+  level: number;
+  explanation: string;
+}
 
 const MODULES_DATA = [
   { id: 1, title: "Módulo 1 — Introdução à Mineração de Texto", desc: "Dados não estruturados, etapas do processo e aplicações na pandemia." },
@@ -19,6 +30,26 @@ const MODULES_DATA = [
 export default function ModulosPage() {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const correctOption = 1;
+  const [activityResult, setActivityResult] = useState<ActivityResult | null>(null);
+  const [activityError, setActivityError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function submitActivity() {
+    if (selectedAnswer === null || submitting) return;
+    setSubmitting(true);
+    setActivityError(null);
+    try {
+      const result = await apiFetch<ActivityResult>("/student/activities/intro-mining-check/submit", {
+        method: "POST",
+        body: JSON.stringify({ selectedOption: selectedAnswer }),
+      });
+      setActivityResult(result);
+    } catch (cause) {
+      setActivityError(cause instanceof Error ? cause.message : "Não foi possível registrar a atividade.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -59,7 +90,7 @@ export default function ModulosPage() {
             <button
               key={opt}
               type="button"
-              onClick={() => setSelectedAnswer(idx)}
+              onClick={() => { setSelectedAnswer(idx); setActivityResult(null); setActivityError(null); }}
               className={`block w-full rounded-lg border p-3 text-left text-sm transition ${
                 selectedAnswer === idx
                   ? "border-tech-600 bg-tech-500/10"
@@ -70,6 +101,14 @@ export default function ModulosPage() {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          disabled={selectedAnswer === null || submitting}
+          onClick={() => void submitActivity()}
+          className="mt-4 rounded-lg bg-tech-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-tech-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-900 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting ? "Registrando…" : "Enviar resposta e registrar atividade"}
+        </button>
         {selectedAnswer !== null && (
           <div className="mt-4 flex items-start gap-2 rounded-lg bg-slate-100 p-3 text-sm dark:bg-navy-900">
             <CheckCircle2
@@ -82,6 +121,19 @@ export default function ModulosPage() {
                 ? "Correto! Textos livres (notícias, comunicados) não possuem esquema tabular fixo e precisam ser tokenizados e vetorizados."
                 : "Incorreto. Textos não estruturados não seguem esquema rígido de tabela, exigindo etapas de pré-processamento."}
             </p>
+          </div>
+        )}
+        {activityResult && (
+          <div className={`mt-4 rounded-lg p-4 text-sm ${activityResult.passed ? "bg-green-50 text-green-800 dark:bg-green-900/25 dark:text-green-200" : "bg-amber-50 text-amber-900 dark:bg-amber-900/25 dark:text-amber-200"}`} role="status">
+            <p className="font-semibold">{activityResult.passed ? activityResult.alreadyCompleted ? "Atividade já concluída" : `Resposta correta · +${activityResult.xpAwarded} XP` : "Atividade não concluída"}</p>
+            <p className="mt-1">{activityResult.explanation}</p>
+            <p className="mt-2 text-xs">Seu total: {activityResult.xp} XP · Nível {activityResult.level}</p>
+          </div>
+        )}
+        {activityError && (
+          <div className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-800 dark:bg-red-900/25 dark:text-red-200" role="alert">
+            <p>{activityError}</p>
+            {activityError.toLowerCase().includes("autenticado") && <Link href="/login" className="mt-2 inline-block font-semibold underline">Entrar para registrar o resultado</Link>}
           </div>
         )}
       </div>
